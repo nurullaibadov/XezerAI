@@ -1,0 +1,511 @@
+﻿@model XezerAI.ViewModels.ChatViewModel
+@using XezerAI.Models
+@using Microsoft.AspNetCore.Antiforgery
+@inject IAntiforgery AntiforgeryService
+@{
+    ViewData["Title"] = "XezerAI Chat";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var token = AntiforgeryService.GetAndStoreTokens(Context).RequestToken ?? "";
+
+    Func<string, string> FormatMsg = (content) =>
+    {
+        if (string.IsNullOrEmpty(content)) return "";
+        content = System.Text.RegularExpressions.Regex.Replace(content,
+            @"```[\w]*\n?([\s\S]*?)```", "<pre><code>$1</code></pre>");
+        content = System.Text.RegularExpressions.Regex.Replace(content,
+            @"\*\*(.+?)\*\*", "<strong>$1</strong>");
+        content = content
+            .Replace("\n\n", "</p><p style='margin:8px 0;'>")
+            .Replace("\n", "<br/>");
+        return "<p>" + content + "</p>";
+    };
+}
+
+@section Styles {
+    <style>
+        .sidebar {
+            width: 280px;
+            min-width: 280px;
+        }
+
+        .message-user {
+            background: linear-gradient(135deg,rgba(0,229,255,0.15),rgba(124,58,237,0.15));
+            border: 1px solid rgba(0,229,255,0.2);
+        }
+
+        .message-ai {
+            background: rgba(13,17,23,0.9);
+            border: 1px solid #1f2937;
+        }
+
+        .session-item {
+            border: 1px solid transparent;
+            transition: all 0.2s;
+        }
+
+            .session-item:hover, .session-item.active {
+                background: rgba(0,229,255,0.05);
+                border-color: rgba(0,229,255,0.2);
+            }
+
+        .copy-btn {
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .message-ai:hover .copy-btn {
+            opacity: 1;
+        }
+
+        pre {
+            background: #0d1117;
+            border: 1px solid #1f2937;
+            border-radius: 10px;
+            padding: 16px;
+            overflow-x: auto;
+            font-size: 13px;
+            margin: 8px 0;
+        }
+
+        code {
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+
+        p code {
+            background: rgba(0,229,255,0.1);
+            padding: 1px 6px;
+            border-radius: 4px;
+            color: #00e5ff;
+            font-size: 12px;
+        }
+    </style>
+}
+
+<div class="flex h-screen overflow-hidden">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar glass border-r border-gray-800 flex-col h-full hidden md:flex">
+        <div class="p-5 border-b border-gray-800">
+            <a href="/" class="flex items-center gap-3 mb-4">
+                <div class="w-8 h-8 rounded-lg flex items-center justify-center"
+                     style="background:linear-gradient(135deg,#00e5ff,#7c3aed)">
+                    <span style="font-family:'Syne',sans-serif;font-weight:800;color:#000;font-size:12px;">X</span>
+                </div>
+                <span style="font-family:'Syne',sans-serif;font-weight:800;font-size:18px;background:linear-gradient(135deg,#00e5ff,#7c3aed);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">
+                    XezerAI
+                </span>
+            </a>
+            <button onclick="newChat()"
+                    class="btn-primary w-full py-2.5 rounded-xl text-sm flex items-center justify-center gap-2">
+                <i class="fas fa-plus"></i> Yeni Söhbət
+            </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-3 space-y-1">
+            <p class="text-xs text-gray-500 px-2 py-2 font-medium uppercase tracking-wider">Son Söhbətlər</p>
+            @if (Model.Sessions.Any())
+            {
+                @foreach (var session in Model.Sessions)
+                {
+                    var isActive = Model.CurrentSession?.Id == session.Id;
+                    <div class="session-item group flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer @(isActive ? "active" : "")"
+                         onclick="loadSession(@session.Id)">
+                        <i class="fas fa-message text-gray-500 text-xs flex-shrink-0"></i>
+                        <span class="text-sm text-gray-300 truncate flex-1">@session.Title</span>
+                        <button onclick="event.stopPropagation();deleteSession(@session.Id)"
+                                class="opacity-0 group-hover:opacity-100 text-gray-600 hover:text-red-400 transition text-xs">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="text-center py-8 text-gray-600">
+                    <i class="fas fa-comments text-2xl mb-2 block"></i>
+                    <p class="text-xs">Hələ söhbət yoxdur</p>
+                </div>
+            }
+        </div>
+
+        <div class="p-4 border-t border-gray-800">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold"
+                     style="background:linear-gradient(135deg,#00e5ff,#7c3aed);color:#000;">
+                    @(User.Identity?.Name?[0])
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-medium text-white truncate">@User.Identity?.Name</p>
+                    <p class="text-xs text-gray-500 truncate">
+                        @User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value
+                    </p>
+                </div>
+                <form asp-action="Logout" asp-controller="Account" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="text-gray-500 hover:text-red-400 transition text-sm">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CHAT -->
+    <div class="flex-1 flex flex-col h-full min-w-0">
+
+        <!-- Header -->
+        <div class="glass border-b border-gray-800 px-6 py-4 flex items-center justify-between flex-shrink-0">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg flex items-center justify-center"
+                     style="background:linear-gradient(135deg,#00e5ff,#7c3aed)">
+                    <i class="fas fa-robot text-black text-xs"></i>
+                </div>
+                <div>
+                    <h2 class="text-sm font-bold" style="font-family:'Syne',sans-serif;">XezerAI</h2>
+                    <p class="text-xs text-green-400 flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-green-400 inline-block"></span> Aktiv
+                    </p>
+                </div>
+            </div>
+            <select id="modelSelect"
+                    class="bg-gray-900 border border-gray-700 rounded-lg px-3 py-1.5 text-xs text-gray-300 focus:border-cyan-500 focus:outline-none">
+                @foreach (var m in Model.AvailableModels)
+                {
+                    if (m.IsDefault)
+                    {
+                        <option value="@m.ApiName" selected="selected">@m.Name</option>
+                    }
+                    else
+                    {
+                        <option value="@m.ApiName">@m.Name</option>
+                    }
+                }
+            </select>
+        </div>
+
+        <!-- Messages -->
+        <div class="flex-1 overflow-y-auto px-4 py-6 space-y-6" id="messagesContainer">
+
+            @if (Model.Messages.Any())
+            {
+                @foreach (var msg in Model.Messages)
+                {
+                    if (msg.Role == "user")
+                    {
+                        <div class="flex justify-end fade-up">
+                            <div class="message-user rounded-2xl rounded-tr-sm px-5 py-3.5 max-w-2xl">
+                                <p class="text-sm leading-relaxed whitespace-pre-wrap">@msg.Content</p>
+                                <p class="text-xs text-gray-500 mt-1.5 text-right">
+                                    @msg.CreatedAt.ToString("HH:mm")
+                                </p>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="flex justify-start fade-up">
+                            <div class="flex gap-3 max-w-3xl w-full">
+                                <div class="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 mt-1"
+                                     style="background:linear-gradient(135deg,#00e5ff,#7c3aed)">
+                                    <i class="fas fa-robot text-black text-xs"></i>
+                                </div>
+                                <div class="message-ai rounded-2xl rounded-tl-sm px-5 py-4 flex-1 relative">
+                                    <div class="text-sm leading-relaxed" id="msg-@msg.Id">
+                                        @Html.Raw(FormatMsg(msg.Content))
+                                    </div>
+                                    <div class="flex items-center justify-between mt-3">
+                                        <p class="text-xs text-gray-600">
+                                            @msg.CreatedAt.ToString("HH:mm")
+                                            @(msg.TokensUsed > 0 ? "· " + msg.TokensUsed + " token" : "")
+                                        </p>
+                                        <div class="flex gap-2">
+                                            <button onclick="copyMessage(@msg.Id)"
+                                                    class="copy-btn text-gray-600 hover:text-cyan-400 transition text-xs px-2 py-1 rounded-lg hover:bg-cyan-500/10">
+                                                <i class="fas fa-copy"></i>
+                                            </button>
+                                            <button onclick="feedback(@msg.Id, true)"
+                                                    class="copy-btn text-gray-600 hover:text-green-400 transition text-xs px-2 py-1 rounded-lg hover:bg-green-500/10">
+                                                <i class="fas fa-thumbs-up"></i>
+                                            </button>
+                                            <button onclick="feedback(@msg.Id, false)"
+                                                    class="copy-btn text-gray-600 hover:text-red-400 transition text-xs px-2 py-1 rounded-lg hover:bg-red-500/10">
+                                                <i class="fas fa-thumbs-down"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+            }
+            else
+            {
+                <div class="flex flex-col items-center justify-center h-full py-20 text-center" id="welcomeScreen">
+                    <div class="w-20 h-20 rounded-2xl flex items-center justify-center mb-6"
+                         style="background:linear-gradient(135deg,#00e5ff,#7c3aed);">
+                        <i class="fas fa-robot text-black text-3xl"></i>
+                    </div>
+                    <h2 class="text-3xl font-black mb-3" style="font-family:'Syne',sans-serif;">
+                        XezerAI-a Xoş Gəldiniz
+                    </h2>
+                    <p class="text-gray-400 mb-8 max-w-md">
+                        Hər sualınıza cavab verməyə hazıram. Nə öyrənmək istəyirsiniz?
+                    </p>
+                    <div class="grid grid-cols-2 gap-3 max-w-lg w-full">
+                        <button onclick="setSuggestion('Kod yazmaqda kömək et')"
+                                class="glass rounded-xl px-4 py-3 text-left text-sm text-gray-300 hover:border-cyan-500/30 hover:text-white transition flex items-center gap-2">
+                            <i class="fas fa-code text-cyan-400"></i> Kod yazmaqda kömək et
+                        </button>
+                        <button onclick="setSuggestion('Mətn yaz mənə')"
+                                class="glass rounded-xl px-4 py-3 text-left text-sm text-gray-300 hover:border-cyan-500/30 hover:text-white transition flex items-center gap-2">
+                            <i class="fas fa-pen text-cyan-400"></i> Mətn yaz mənə
+                        </button>
+                        <button onclick="setSuggestion('Bir şey öyrət mənə')"
+                                class="glass rounded-xl px-4 py-3 text-left text-sm text-gray-300 hover:border-cyan-500/30 hover:text-white transition flex items-center gap-2">
+                            <i class="fas fa-graduation-cap text-cyan-400"></i> Bir şey öyrət mənə
+                        </button>
+                        <button onclick="setSuggestion('Fikir ver bir mövzuda')"
+                                class="glass rounded-xl px-4 py-3 text-left text-sm text-gray-300 hover:border-cyan-500/30 hover:text-white transition flex items-center gap-2">
+                            <i class="fas fa-lightbulb text-cyan-400"></i> Fikir ver bir mövzuda
+                        </button>
+                    </div>
+                </div>
+            }
+
+            <!-- Typing indicator -->
+            <div id="typingIndicator" class="flex justify-start hidden">
+                <div class="flex gap-3">
+                    <div class="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
+                         style="background:linear-gradient(135deg,#00e5ff,#7c3aed)">
+                        <i class="fas fa-robot text-black text-xs"></i>
+                    </div>
+                    <div class="message-ai rounded-2xl rounded-tl-sm px-5 py-4">
+                        <div class="flex gap-1.5 items-center h-5">
+                            <div class="typing-dot w-2 h-2 rounded-full bg-cyan-400"></div>
+                            <div class="typing-dot w-2 h-2 rounded-full bg-cyan-400"></div>
+                            <div class="typing-dot w-2 h-2 rounded-full bg-cyan-400"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input -->
+        <div class="glass border-t border-gray-800 p-4 flex-shrink-0">
+            <div class="max-w-4xl mx-auto">
+                <div class="relative flex items-end gap-3 bg-gray-900/80 border border-gray-700 rounded-2xl px-4 py-3 focus-within:border-cyan-500/50 transition">
+                    <textarea id="messageInput"
+                              placeholder="XezerAI-a bir şey soruşun..." rows="1"
+                              class="flex-1 bg-transparent text-white text-sm resize-none focus:outline-none max-h-40 leading-6"
+                              onkeydown="handleKeyDown(event)" oninput="autoResize(this)"></textarea>
+                    <button onclick="sendMessage()" id="sendBtn"
+                            class="btn-primary w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition">
+                        <i class="fas fa-paper-plane text-sm"></i>
+                    </button>
+                </div>
+                <p class="text-xs text-gray-600 text-center mt-2">
+                    XezerAI səhv edə bilər. Mühüm məlumatları yoxlayın.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <input type="hidden" id="csrfToken" value="@token" />
+    <script>
+        let currentSessionId = @(Model.CurrentSession?.Id ?? 0);
+
+        function getToken() {
+            return document.getElementById('csrfToken')?.value || '';
+        }
+
+        function autoResize(el) {
+            el.style.height = 'auto';
+            el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+        }
+
+        function handleKeyDown(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        }
+
+        function setSuggestion(text) {
+            document.getElementById('messageInput').value = text;
+            document.getElementById('messageInput').focus();
+        }
+
+        async function newChat() {
+            const res = await fetch('/Chat/NewSession', {
+                method: 'POST',
+                headers: { 'RequestVerificationToken': getToken() }
+            });
+            const data = await res.json();
+            if (data.success) window.location.href = '/Chat/Session/' + data.sessionId;
+        }
+
+        function loadSession(id) {
+            window.location.href = '/Chat/Session/' + id;
+        }
+
+        async function deleteSession(id) {
+            if (!confirm('Bu söhbəti silmək istəyirsiniz?')) return;
+            const res = await fetch('/Chat/DeleteSession/' + id, {
+                method: 'POST',
+                headers: { 'RequestVerificationToken': getToken() }
+            });
+            const data = await res.json();
+            if (data.success) window.location.reload();
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            const model = document.getElementById('modelSelect').value;
+            const welcome = document.getElementById('welcomeScreen');
+            if (welcome) welcome.remove();
+
+            addUserMessage(msg);
+            input.value = '';
+            input.style.height = 'auto';
+            document.getElementById('typingIndicator').classList.remove('hidden');
+            document.getElementById('sendBtn').disabled = true;
+            scrollToBottom();
+
+            try {
+                const res = await fetch('/Chat/Send', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': getToken()
+                    },
+                    body: JSON.stringify({ sessionId: currentSessionId, message: msg, model: model })
+                });
+                const data = await res.json();
+                document.getElementById('typingIndicator').classList.add('hidden');
+
+                if (data.success) {
+                    if (!currentSessionId) {
+                        currentSessionId = data.sessionId;
+                        history.replaceState(null, '', '/Chat/Session/' + data.sessionId);
+                    }
+                    addAiMessage(data.message, data.messageId, data.tokens);
+                } else {
+                    addAiMessage('Xəta: ' + (data.error || 'Bilinməyən xəta'), null, null);
+                }
+            } catch (e) {
+                document.getElementById('typingIndicator').classList.add('hidden');
+                addAiMessage('Bağlantı xətası. Yenidən cəhd edin.', null, null);
+            }
+
+            document.getElementById('sendBtn').disabled = false;
+            scrollToBottom();
+        }
+
+        function addUserMessage(content) {
+            const container = document.getElementById('messagesContainer');
+            const div = document.createElement('div');
+            div.className = 'flex justify-end fade-up';
+            div.innerHTML =
+                '<div class="message-user rounded-2xl rounded-tr-sm px-5 py-3.5 max-w-2xl">' +
+                '<p class="text-sm leading-relaxed whitespace-pre-wrap">' + escHtml(content) + '</p>' +
+                '<p class="text-xs text-gray-500 mt-1.5 text-right">' + timeNow() + '</p>' +
+                '</div>';
+            container.insertBefore(div, document.getElementById('typingIndicator'));
+        }
+
+        function addAiMessage(content, msgId, tokens) {
+            const container = document.getElementById('messagesContainer');
+            const div = document.createElement('div');
+            div.className = 'flex justify-start fade-up';
+            const tokenStr = tokens ? ' · ' + tokens + ' token' : '';
+            div.innerHTML =
+                '<div class="flex gap-3 max-w-3xl w-full">' +
+                '<div class="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 mt-1" style="background:linear-gradient(135deg,#00e5ff,#7c3aed)">' +
+                '<i class="fas fa-robot text-black text-xs"></i></div>' +
+                '<div class="message-ai rounded-2xl rounded-tl-sm px-5 py-4 flex-1">' +
+                '<div class="text-sm leading-relaxed" id="msg-' + (msgId || 'new') + '">' + formatMd(content) + '</div>' +
+                '<div class="flex items-center justify-between mt-3">' +
+                '<p class="text-xs text-gray-600">' + timeNow() + tokenStr + '</p>' +
+                '<button onclick="copyText(this)" data-content="' + escAttr(content) + '" ' +
+                'class="text-gray-600 hover:text-cyan-400 transition text-xs px-2 py-1 rounded-lg hover:bg-cyan-500/10">' +
+                '<i class="fas fa-copy"></i></button>' +
+                '</div></div></div>';
+            container.insertBefore(div, document.getElementById('typingIndicator'));
+        }
+
+        function formatMd(text) {
+            return text
+                .replace(/```[\w]*\n?([\s\S]*?)```/g, '<pre><code>$1</code></pre>')
+                .replace(/`([^`]+)`/g, '<code>$1</code>')
+                .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.+?)\*/g, '<em>$1</em>')
+                .replace(/^### (.+)$/gm, '<h3 style="font-size:15px;font-weight:700;margin:10px 0 4px;font-family:Syne,sans-serif;">$1</h3>')
+                .replace(/^## (.+)$/gm, '<h2 style="font-size:17px;font-weight:700;margin:12px 0 6px;font-family:Syne,sans-serif;">$1</h2>')
+                .replace(/^# (.+)$/gm, '<h1 style="font-size:20px;font-weight:800;margin:14px 0 8px;font-family:Syne,sans-serif;">$1</h1>')
+                .replace(/^\- (.+)$/gm, '<div style="margin:3px 0;padding-left:8px;">• $1</div>')
+                .replace(/\n\n/g, '<br/><br/>')
+                .replace(/\n/g, '<br/>');
+        }
+
+        function escHtml(t) {
+            return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        }
+
+        function escAttr(t) {
+            return t.replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+        }
+
+        function timeNow() {
+            return new Date().toLocaleTimeString('az', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function copyMessage(id) {
+            const el = document.getElementById('msg-' + id);
+            if (el) {
+                navigator.clipboard.writeText(el.innerText);
+                showToast('Kopyalandı!');
+            }
+        }
+
+        function copyText(btn) {
+            const content = btn.getAttribute('data-content');
+            navigator.clipboard.writeText(content);
+            showToast('Kopyalandı!');
+        }
+
+        async function feedback(msgId, isLike) {
+            await fetch('/Chat/Feedback', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': getToken()
+                },
+                body: JSON.stringify({ messageId: msgId, isLike: isLike })
+            });
+            showToast(isLike ? '👍 Təşəkkür!' : '👎 Qeyd edildi');
+        }
+
+        function showToast(msg) {
+            const t = document.createElement('div');
+            t.className = 'fixed bottom-24 left-1/2 -translate-x-1/2 glass px-5 py-2.5 rounded-xl text-sm z-50 border border-cyan-500/30 text-cyan-400';
+            t.textContent = msg;
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 2500);
+        }
+
+        function scrollToBottom() {
+            const c = document.getElementById('messagesContainer');
+            setTimeout(() => { c.scrollTop = c.scrollHeight; }, 100);
+        }
+
+        scrollToBottom();
+    </script>
+}

@@ -1,0 +1,177 @@
+﻿@{
+    ViewData["Title"] = "XezerAI — Ən Ağıllı Süni İntellekt";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<nav class="fixed top-0 left-0 right-0 z-50 glass border-b border-gray-800">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+        <a href="/" class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg,#00e5ff,#7c3aed)">
+                <span style="font-family:'Syne',sans-serif;font-weight:800;color:#000;font-size:14px;">X</span>
+            </div>
+            <span style="font-family:'Syne',sans-serif;font-weight:800;font-size:20px;background:linear-gradient(135deg,#00e5ff,#7c3aed);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">XezerAI</span>
+        </a>
+        <div class="hidden md:flex items-center gap-8">
+            <a href="#features" class="text-gray-400 hover:text-white transition text-sm">Xüsusiyyətlər</a>
+            <a href="#contact" class="text-gray-400 hover:text-white transition text-sm">Əlaqə</a>
+        </div>
+        <div class="flex items-center gap-3">
+            @if (User.Identity != null && User.Identity.IsAuthenticated)
+            {
+                <a href="/Chat" class="btn-primary px-5 py-2 rounded-xl text-sm">Başla →</a>
+            }
+            else
+            {
+                <a href="/Account/Login" class="text-gray-400 hover:text-white transition text-sm px-4 py-2">Daxil ol</a>
+                <a href="/Account/Register" class="btn-primary px-5 py-2 rounded-xl text-sm">Qeydiyyat</a>
+            }
+        </div>
+    </div>
+</nav>
+
+<section class="min-h-screen flex items-center justify-center relative overflow-hidden pt-20">
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+        <div class="absolute top-1/4 left-1/4 w-96 h-96 rounded-full opacity-10" style="background:radial-gradient(circle,#00e5ff,transparent);filter:blur(60px);"></div>
+        <div class="absolute bottom-1/4 right-1/4 w-96 h-96 rounded-full opacity-10" style="background:radial-gradient(circle,#7c3aed,transparent);filter:blur(60px);"></div>
+        <div class="absolute inset-0" style="background-image:radial-gradient(circle at 1px 1px, rgba(255,255,255,0.03) 1px, transparent 0);background-size:40px 40px;"></div>
+    </div>
+    <div class="max-w-5xl mx-auto px-6 text-center relative z-10">
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-cyan-500/30 bg-cyan-500/5 text-cyan-400 text-sm mb-8 fade-up">
+            <span class="w-2 h-2 rounded-full bg-cyan-400" style="animation:pulse-glow 2s infinite;"></span>
+            Azərbaycanın #1 Süni İntellekti
+        </div>
+        <h1 class="text-6xl md:text-8xl font-black mb-6 fade-up" style="font-family:'Syne',sans-serif;animation-delay:0.1s;line-height:1.05;">
+            Düşün.<br />
+            <span style="background:linear-gradient(135deg,#00e5ff,#7c3aed);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Yarat.</span><br />
+            Fəth et.
+        </h1>
+        <p class="text-xl text-gray-400 max-w-2xl mx-auto mb-10 fade-up" style="animation-delay:0.2s;">
+            XezerAI — hər sualınıza dəqiq cavab verən, hər dili anlayan, hər vəzifəni həll edən süni intellekt.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center fade-up" style="animation-delay:0.3s;">
+            <a href="/Account/Register" class="btn-primary px-8 py-4 rounded-2xl text-lg inline-flex items-center gap-2">
+                <i class="fas fa-bolt"></i> İndi Başla — Pulsuz
+            </a>
+            <a href="#features" class="px-8 py-4 rounded-2xl text-lg inline-flex items-center gap-2 border border-gray-700 text-gray-300 hover:border-cyan-500/50 hover:text-white transition">
+                Daha Çox <i class="fas fa-arrow-down"></i>
+            </a>
+        </div>
+        <div class="grid grid-cols-3 gap-6 mt-20 fade-up" style="animation-delay:0.4s;">
+            <div class="glass rounded-2xl p-6">
+                <div class="text-4xl font-black mb-1" style="font-family:'Syne',sans-serif;background:linear-gradient(135deg,#00e5ff,#7c3aed);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">∞</div>
+                <div class="text-gray-400 text-sm">Sonsuz bilik</div>
+            </div>
+            <div class="glass rounded-2xl p-6">
+                <div class="text-4xl font-black mb-1" style="font-family:'Syne',sans-serif;background:linear-gradient(135deg,#00e5ff,#7c3aed);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">50+</div>
+                <div class="text-gray-400 text-sm">Dil dəstəyi</div>
+            </div>
+            <div class="glass rounded-2xl p-6">
+                <div class="text-4xl font-black mb-1" style="font-family:'Syne',sans-serif;background:linear-gradient(135deg,#00e5ff,#7c3aed);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">0.3s</div>
+                <div class="text-gray-400 text-sm">Ortalama cavab</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="features" class="py-32 px-6">
+    <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-16">
+            <h2 class="text-5xl font-black mb-4" style="font-family:'Syne',sans-serif;">Niyə XezerAI?</h2>
+            <p class="text-gray-400 text-lg">Digər AI-lardan fərqli olaraq, XezerAI sizin üçün düşünür</p>
+        </div>
+        <div class="grid md:grid-cols-3 gap-6">
+            <div class="glass rounded-2xl p-8 hover:border-cyan-500/30 transition-all duration-300">
+                <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-5" style="background:rgba(0,229,255,0.1);border:1px solid rgba(0,229,255,0.2);">
+                    <i class="fas fa-brain text-xl text-cyan-400"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3" style="font-family:'Syne',sans-serif;">Ultra Ağıllı</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Llama 3.3 70B modeli ilə hər mövzuda ekspert səviyyəsində cavablar</p>
+            </div>
+            <div class="glass rounded-2xl p-8 hover:border-purple-500/30 transition-all duration-300">
+                <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-5" style="background:rgba(124,58,237,0.1);border:1px solid rgba(124,58,237,0.2);">
+                    <i class="fas fa-globe text-xl text-purple-400"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3" style="font-family:'Syne',sans-serif;">Çoxdilli</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Azərbaycan, Türk, İngilis, Rus və 50+ dildə mükəmməl ünsiyyət</p>
+            </div>
+            <div class="glass rounded-2xl p-8 hover:border-cyan-500/30 transition-all duration-300">
+                <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-5" style="background:rgba(0,229,255,0.1);border:1px solid rgba(0,229,255,0.2);">
+                    <i class="fas fa-code text-xl text-cyan-400"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3" style="font-family:'Syne',sans-serif;">Kod Ustası</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Python, C#, JavaScript, SQL — istənilən dildə kod yazır və düzəldir</p>
+            </div>
+            <div class="glass rounded-2xl p-8 hover:border-purple-500/30 transition-all duration-300">
+                <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-5" style="background:rgba(124,58,237,0.1);border:1px solid rgba(124,58,237,0.2);">
+                    <i class="fas fa-pen-fancy text-xl text-purple-400"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3" style="font-family:'Syne',sans-serif;">Yaradıcı Yazı</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Məqalə, şeir, hekayə, biznes planı — hər növ mətn yaradır</p>
+            </div>
+            <div class="glass rounded-2xl p-8 hover:border-cyan-500/30 transition-all duration-300">
+                <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-5" style="background:rgba(0,229,255,0.1);border:1px solid rgba(0,229,255,0.2);">
+                    <i class="fas fa-shield-alt text-xl text-cyan-400"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3" style="font-family:'Syne',sans-serif;">Təhlükəsiz</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Söhbətləriniz şifrələnir, məxfiliyiniz qorunur</p>
+            </div>
+            <div class="glass rounded-2xl p-8 hover:border-purple-500/30 transition-all duration-300">
+                <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-5" style="background:rgba(124,58,237,0.1);border:1px solid rgba(124,58,237,0.2);">
+                    <i class="fas fa-bolt text-xl text-purple-400"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3" style="font-family:'Syne',sans-serif;">Sürətli</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Ortalama 0.3 saniyədə cavab — heç gözləməyəcəksiniz</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-24 px-6">
+    <div class="max-w-4xl mx-auto">
+        <div class="rounded-3xl p-16 text-center relative overflow-hidden" style="background:linear-gradient(135deg,rgba(0,229,255,0.1),rgba(124,58,237,0.1));border:1px solid rgba(0,229,255,0.2);">
+            <h2 class="text-5xl font-black mb-6" style="font-family:'Syne',sans-serif;">Hazırsınız?</h2>
+            <p class="text-gray-400 text-lg mb-8">XezerAI ilə gələcəyə addım atın. Tamamilə pulsuz başlayın.</p>
+            <a href="/Account/Register" class="btn-primary px-10 py-4 rounded-2xl text-lg inline-flex items-center gap-3">
+                <i class="fas fa-rocket"></i> İndi Qeydiyyatdan Keç
+            </a>
+        </div>
+    </div>
+</section>
+
+<section id="contact" class="py-24 px-6 border-t border-gray-800">
+    <div class="max-w-2xl mx-auto">
+        <h2 class="text-4xl font-black text-center mb-12" style="font-family:'Syne',sans-serif;">Əlaqə</h2>
+        @if (TempData["Success"] != null)
+        {
+            <div class="glass rounded-xl p-4 mb-6 border border-green-500/30 text-green-400 text-center">
+                <i class="fas fa-check-circle mr-2"></i> @TempData["Success"]
+            </div>
+        }
+        <form asp-action="Contact" asp-controller="Home" method="post" class="glass rounded-2xl p-8 space-y-5">
+            @Html.AntiForgeryToken()
+            <div class="grid md:grid-cols-2 gap-5">
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2">Ad Soyad</label>
+                    <input name="Name" type="text" placeholder="Adınız" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 text-white focus:border-cyan-500 focus:outline-none transition" required />
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2">Email</label>
+                    <input name="Email" type="email" placeholder="email@example.com" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 text-white focus:border-cyan-500 focus:outline-none transition" required />
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm text-gray-400 mb-2">Mövzu</label>
+                <input name="Subject" type="text" placeholder="Mövzu" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 text-white focus:border-cyan-500 focus:outline-none transition" required />
+            </div>
+            <div>
+                <label class="block text-sm text-gray-400 mb-2">Mesaj</label>
+                <textarea name="Message" rows="4" placeholder="Mesajınız..." class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 text-white focus:border-cyan-500 focus:outline-none transition resize-none" required></textarea>
+            </div>
+            <button type="submit" class="btn-primary w-full py-3 rounded-xl">Göndər <i class="fas fa-paper-plane ml-2"></i></button>
+        </form>
+    </div>
+</section>
+
+<footer class="border-t border-gray-800 py-8 px-6 text-center text-gray-500 text-sm">
+    <p>© 2024 <span style="background:linear-gradient(135deg,#00e5ff,#7c3aed);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:700;">XezerAI</span> — Bütün hüquqlar qorunur.</p>
+</footer>

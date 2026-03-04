@@ -1,0 +1,47 @@
+﻿@model List<XezerAI.Models.ContactMessage>
+@{
+    ViewData["Title"] = "Əlaqə Mesajları";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="space-y-6">
+    <h1 class="text-3xl font-black">Əlaqə Mesajları</h1>
+
+    <div class="space-y-4">
+        @if (Model.Any())
+        {
+            @foreach (var msg in Model)
+            {
+                <div class="glass rounded-2xl p-6">
+                    <div class="flex items-start justify-between gap-4">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-3 mb-2">
+                                <h3 class="font-bold text-white">@msg.Subject</h3>
+                                @if (!msg.IsRead)
+                                {
+                                    <span class="text-xs bg-cyan-500/10 text-cyan-400 px-2 py-0.5 rounded-full border border-cyan-500/20">Yeni</span>
+                                }
+                            </div>
+                            <p class="text-sm text-gray-300 mb-3 leading-relaxed">@msg.Message</p>
+                            <div class="flex items-center gap-4 text-xs text-gray-500">
+                                <span><i class="fas fa-user mr-1"></i>@msg.Name</span>
+                                <span><i class="fas fa-envelope mr-1"></i>@msg.Email</span>
+                                <span><i class="fas fa-clock mr-1"></i>@msg.CreatedAt.ToString("dd.MM.yyyy HH:mm")</span>
+                            </div>
+                        </div>
+                        <a href="mailto:@msg.Email?subject=Re: @msg.Subject" class="px-4 py-2 text-xs rounded-xl flex-shrink-0 flex items-center gap-1" style="background:rgba(0,229,255,0.1);border:1px solid rgba(0,229,255,0.2);color:#00e5ff;">
+                            <i class="fas fa-reply"></i> Cavabla
+                        </a>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="glass rounded-2xl p-12 text-center text-gray-500">
+                <i class="fas fa-inbox text-4xl mb-3 block"></i>
+                <p>Hələ mesaj yoxdur</p>
+            </div>
+        }
+    </div>
+</div>

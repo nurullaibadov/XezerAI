@@ -1,0 +1,100 @@
+# =========================
+
+# BUILD
+
+# =========================
+
+bin/
+obj/
+Debug/
+Release/
+publish/
+
+# =========================
+
+# VISUAL STUDIO
+
+# =========================
+
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# =========================
+
+# RIDER / VS CODE
+
+# =========================
+
+.idea/
+.vscode/
+
+# =========================
+
+# LOGS
+
+# =========================
+
+*.log
+logs/
+
+# =========================
+
+# OS FILES
+
+# =========================
+
+.DS_Store
+Thumbs.db
+
+# =========================
+
+# NODE (əgər frontend varsa)
+
+# =========================
+
+node_modules/
+dist/
+build/
+
+# =========================
+
+# DATABASE
+
+# =========================
+
+*.db
+*.sqlite
+*.mdf
+*.ldf
+
+# =========================
+
+# SECRETS / CONFIG
+
+# =========================
+
+appsettings.json
+appsettings.Development.json
+appsettings.Local.json
+secrets.json
+*.env
+.env
+
+# =========================
+
+# TEST RESULTS
+
+# =========================
+
+TestResults/
+
+# =========================
+
+# COVERAGE
+
+# =========================
+
+coverage/

@@ -1,0 +1,87 @@
+﻿@model List<XezerAI.Models.User>
+@{
+    ViewData["Title"] = "İstifadəçilər";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="space-y-6">
+    <div>
+        <h1 class="text-3xl font-black">İstifadəçilər</h1>
+        <p class="text-gray-400 mt-1">Cəmi: @ViewBag.Total istifadəçi</p>
+    </div>
+
+    <form method="get" class="flex gap-3">
+        <div class="relative flex-1 max-w-md">
+            <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 text-sm"></i>
+            <input name="search" value="@ViewBag.Search" placeholder="Ad və ya email axtar..."
+                   class="w-full bg-gray-900 border border-gray-700 rounded-xl pl-10 pr-4 py-2.5 text-white text-sm focus:border-cyan-500 focus:outline-none transition" />
+        </div>
+        <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold" style="background:linear-gradient(135deg,#00e5ff,#7c3aed);color:#000;">Axtar</button>
+    </form>
+
+    <div class="glass rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="border-b border-gray-800">
+                    <tr class="text-gray-500 text-xs uppercase">
+                        <th class="px-5 py-4 text-left">İstifadəçi</th>
+                        <th class="px-5 py-4 text-left">Qeydiyyat</th>
+                        <th class="px-5 py-4 text-left">Son Giriş</th>
+                        <th class="px-5 py-4 text-left">Son IP</th>
+                        <th class="px-5 py-4 text-left">Mesajlar</th>
+                        <th class="px-5 py-4 text-left">Status</th>
+                        <th class="px-5 py-4 text-left">Əməliyyatlar</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-800">
+                    @foreach (var user in Model)
+                    {
+                        <tr class="hover:bg-gray-800/30 transition">
+                            <td class="px-5 py-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-9 h-9 rounded-lg flex items-center justify-center text-sm font-bold flex-shrink-0" style="background:rgba(0,229,255,0.1);color:#00e5ff;border:1px solid rgba(0,229,255,0.2);">
+                                        @user.FullName[0]
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-white">@user.FullName</p>
+                                        <p class="text-xs text-gray-500">@user.Email</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-5 py-4 text-gray-400 text-xs">@user.CreatedAt.ToString("dd.MM.yyyy")</td>
+                            <td class="px-5 py-4 text-gray-400 text-xs">@(user.LastLoginAt.HasValue? user.LastLoginAt.Value.ToString("dd.MM HH:mm") : "—")</td>
+                            <td class="px-5 py-4 font-mono text-cyan-400 text-xs">@(user.LastLoginIp ?? "—")</td>
+                            <td class="px-5 py-4 text-gray-400 text-xs">@user.MessageCount / @user.DailyMessageLimit</td>
+                            <td class="px-5 py-4">
+                                @if (user.IsBanned)
+                                {
+                                    <span class="text-xs bg-red-500/10 text-red-400 px-2 py-1 rounded-full border border-red-500/20">Bloklu</span>
+                                }
+                                else
+                                {
+                                    <span class="text-xs bg-green-500/10 text-green-400 px-2 py-1 rounded-full border border-green-500/20">Aktiv</span>
+                                }
+                            </td>
+                            <td class="px-5 py-4">
+                                <div class="flex gap-2">
+                                    <form asp-action="BanUser" asp-controller="Admin" method="post" style="display:inline;">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@user.Id" />
+                                        <button type="submit" class="text-xs px-3 py-1.5 rounded-lg transition @(user.IsBanned ? "bg-green-500/10 text-green-400 hover:bg-green-500/20" : "bg-yellow-500/10 text-yellow-400 hover:bg-yellow-500/20")">
+                                            @(user.IsBanned ? "Bloku Qaldır" : "Blokla")
+                                        </button>
+                                    </form>
+                                    <form asp-action="DeleteUser" asp-controller="Admin" method="post" style="display:inline;" onsubmit="return confirm('Silmək istədiyinizə əminsiniz?')">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@user.Id" />
+                                        <button type="submit" class="text-xs px-3 py-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 transition">Sil</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

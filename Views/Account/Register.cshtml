@@ -1,0 +1,129 @@
+﻿@model XezerAI.ViewModels.RegisterViewModel
+@{
+    ViewData["Title"] = "Qeydiyyat";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="min-h-screen flex items-center justify-center px-4 py-12 relative overflow-hidden">
+    <div class="absolute inset-0 pointer-events-none">
+        <div class="absolute top-1/4 right-1/4 w-72 h-72 rounded-full opacity-10" style="background:radial-gradient(circle,#7c3aed,transparent);filter:blur(50px);"></div>
+        <div class="absolute bottom-1/4 left-1/4 w-72 h-72 rounded-full opacity-10" style="background:radial-gradient(circle,#00e5ff,transparent);filter:blur(50px);"></div>
+    </div>
+
+    <div class="w-full max-w-md relative z-10">
+        <div class="text-center mb-8">
+            <a href="/" class="inline-flex items-center gap-3 mb-6">
+                <div class="w-12 h-12 rounded-2xl flex items-center justify-center" style="background:linear-gradient(135deg,#00e5ff,#7c3aed)">
+                    <span style="font-family:'Syne',sans-serif;font-weight:800;color:#000;font-size:18px;">X</span>
+                </div>
+                <span style="font-family:'Syne',sans-serif;font-weight:800;font-size:28px;background:linear-gradient(135deg,#00e5ff,#7c3aed);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">XezerAI</span>
+            </a>
+            <h1 class="text-3xl font-black" style="font-family:'Syne',sans-serif;">Hesab Yarat</h1>
+            <p class="text-gray-400 mt-2">Tamamilə pulsuz başlayın</p>
+        </div>
+
+        <div class="glass rounded-3xl p-8 glow">
+            <form asp-action="Register" asp-controller="Account" method="post" class="space-y-5">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-red-400 text-sm bg-red-500/10 border border-red-500/20 rounded-xl p-3 hidden"></div>
+
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2 font-medium">Ad Soyad</label>
+                    <div class="relative">
+                        <i class="fas fa-user absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"></i>
+                        <input asp-for="FullName" type="text" placeholder="Adınız Soyadınız"
+                               class="w-full bg-gray-900/80 border border-gray-700 rounded-xl pl-11 pr-4 py-3.5 text-white focus:border-cyan-500 focus:outline-none transition" />
+                    </div>
+                    <span asp-validation-for="FullName" class="text-red-400 text-xs mt-1 block"></span>
+                </div>
+
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2 font-medium">Email</label>
+                    <div class="relative">
+                        <i class="fas fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"></i>
+                        <input asp-for="Email" type="email" placeholder="email@example.com"
+                               class="w-full bg-gray-900/80 border border-gray-700 rounded-xl pl-11 pr-4 py-3.5 text-white focus:border-cyan-500 focus:outline-none transition" />
+                    </div>
+                    <span asp-validation-for="Email" class="text-red-400 text-xs mt-1 block"></span>
+                </div>
+
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2 font-medium">Şifrə</label>
+                    <div class="relative">
+                        <i class="fas fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"></i>
+                        <input asp-for="Password" type="password" id="pass1" placeholder="Minimum 8 simvol"
+                               class="w-full bg-gray-900/80 border border-gray-700 rounded-xl pl-11 pr-12 py-3.5 text-white focus:border-cyan-500 focus:outline-none transition" />
+                        <button type="button" onclick="togglePass('pass1','eye1')" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300 transition">
+                            <i class="fas fa-eye" id="eye1"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="Password" class="text-red-400 text-xs mt-1 block"></span>
+                </div>
+
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2 font-medium">Şifrəni Təkrarla</label>
+                    <div class="relative">
+                        <i class="fas fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"></i>
+                        <input asp-for="ConfirmPassword" type="password" id="pass2" placeholder="Şifrəni təkrarla"
+                               class="w-full bg-gray-900/80 border border-gray-700 rounded-xl pl-11 pr-12 py-3.5 text-white focus:border-cyan-500 focus:outline-none transition" />
+                        <button type="button" onclick="togglePass('pass2','eye2')" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300 transition">
+                            <i class="fas fa-eye" id="eye2"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="ConfirmPassword" class="text-red-400 text-xs mt-1 block"></span>
+                </div>
+
+                <!-- Password strength -->
+                <div id="strengthBar" class="hidden">
+                    <div class="flex gap-1">
+                        <div class="h-1 flex-1 rounded-full bg-gray-700" id="s1"></div>
+                        <div class="h-1 flex-1 rounded-full bg-gray-700" id="s2"></div>
+                        <div class="h-1 flex-1 rounded-full bg-gray-700" id="s3"></div>
+                        <div class="h-1 flex-1 rounded-full bg-gray-700" id="s4"></div>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1" id="strengthText">Şifrə gücü</p>
+                </div>
+
+                <button type="submit" class="btn-primary w-full py-3.5 rounded-xl text-base flex items-center justify-center gap-2">
+                    <i class="fas fa-user-plus"></i> Hesab Yarat
+                </button>
+            </form>
+
+            <div class="mt-6 text-center">
+                <p class="text-gray-400 text-sm">
+                    Artıq hesabınız var?
+                    <a href="/Account/Login" class="text-cyan-400 hover:text-cyan-300 font-medium transition">Daxil olun</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function togglePass(id, iconId) {
+            const input = document.getElementById(id);
+            const icon = document.getElementById(iconId);
+            input.type = input.type === 'password' ? 'text' : 'password';
+            icon.className = input.type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+        }
+
+        document.getElementById('pass1').addEventListener('input', function() {
+            const val = this.value;
+            const bar = document.getElementById('strengthBar');
+            bar.classList.remove('hidden');
+            let score = 0;
+            if (val.length >= 8) score++;
+            if (/[A-Z]/.test(val)) score++;
+            if (/[0-9]/.test(val)) score++;
+            if (/[^A-Za-z0-9]/.test(val)) score++;
+            const colors = ['#ef4444','#f97316','#eab308','#22c55e'];
+            const texts = ['Zəif','Orta','Yaxşı','Güclü'];
+            for (let i = 1; i <= 4; i++) {
+                const el = document.getElementById('s'+i);
+                el.style.background = i <= score ? colors[score-1] : '#374151';
+            }
+            document.getElementById('strengthText').textContent = score > 0 ? texts[score-1] : 'Şifrə gücü';
+        });
+    </script>
+}

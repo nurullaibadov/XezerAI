@@ -1,0 +1,69 @@
+﻿@model List<XezerAI.Models.UserVisit>
+@{
+    ViewData["Title"] = "Ziyarətçilər";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="space-y-6">
+    <div>
+        <h1 class="text-3xl font-black">Ziyarətçilər</h1>
+        <p class="text-gray-400 mt-1">Cəmi: @ViewBag.Total ziyarət</p>
+    </div>
+
+    <div class="glass rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="border-b border-gray-800">
+                    <tr class="text-gray-500 text-xs uppercase">
+                        <th class="px-5 py-4 text-left">IP Ünvanı</th>
+                        <th class="px-5 py-4 text-left">Səhifə</th>
+                        <th class="px-5 py-4 text-left">İstifadəçi</th>
+                        <th class="px-5 py-4 text-left">Browser</th>
+                        <th class="px-5 py-4 text-left">Tarix</th>
+                        <th class="px-5 py-4 text-left">Növ</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-800">
+                    @foreach (var visit in Model)
+                    {
+                        <tr class="hover:bg-gray-800/30 transition">
+                            <td class="px-5 py-3 font-mono text-cyan-400 text-xs">@visit.IpAddress</td>
+                            <td class="px-5 py-3 text-gray-400 text-xs">@visit.Page</td>
+                            <td class="px-5 py-3 text-gray-400 text-xs">@(visit.User != null ? visit.User.FullName : "Qonaq")</td>
+                            <td class="px-5 py-3 text-gray-500 text-xs">
+                                @{
+                                    var ua = visit.UserAgent ?? "";
+                                    @(ua.Length > 35 ? ua.Substring(0, 35) + "..." : ua)
+                                }
+                            </td>
+                            <td class="px-5 py-3 text-gray-500 text-xs">@visit.VisitedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td class="px-5 py-3">
+                                @if (visit.IsBot)
+                                {
+                                    <span class="text-xs bg-yellow-500/10 text-yellow-400 px-2 py-0.5 rounded-full border border-yellow-500/20">Bot</span>
+                                }
+                                else
+                                {
+                                    <span class="text-xs bg-green-500/10 text-green-400 px-2 py-0.5 rounded-full border border-green-500/20">İnsan</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="px-5 py-4 border-t border-gray-800 flex items-center justify-between">
+            <p class="text-sm text-gray-500">Səhifə @ViewBag.Page</p>
+            <div class="flex gap-2">
+                @if (ViewBag.Page > 1)
+                {
+                    <a href="?page=@(ViewBag.Page - 1)" class="px-3 py-1.5 text-xs glass rounded-lg hover:border-cyan-500/30 transition">← Əvvəlki</a>
+                }
+                @if (Model.Count == 50)
+                {
+                    <a href="?page=@(ViewBag.Page + 1)" class="px-3 py-1.5 text-xs glass rounded-lg hover:border-cyan-500/30 transition">Növbəti →</a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

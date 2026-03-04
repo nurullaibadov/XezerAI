@@ -1,0 +1,129 @@
+﻿<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — XezerAI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <style>
+        :root {
+            --accent: #00e5ff;
+            --accent2: #7c3aed;
+            --bg: #030712;
+            --border: #1f2937;
+            --text: #f1f5f9;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+        }
+
+        h1, h2, h3, h4, h5 {
+            font-family: 'Syne', sans-serif;
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent2);
+            border-radius: 2px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00e5ff, #7c3aed);
+            color: #000;
+            font-weight: 700;
+            font-family: 'Syne', sans-serif;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+            .btn-primary:hover {
+                opacity: 0.85;
+                transform: translateY(-1px);
+                box-shadow: 0 0 20px rgba(0,229,255,0.3);
+            }
+
+        .glass {
+            background: rgba(13,17,23,0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid #1f2937;
+        }
+
+        .glow {
+            box-shadow: 0 0 30px rgba(0,229,255,0.15);
+        }
+
+        .fade-up {
+            animation: fadeUp 0.6s ease forwards;
+        }
+
+        .typing-dot {
+            animation: typingBounce 1.2s infinite;
+        }
+
+            .typing-dot:nth-child(2) {
+                animation-delay: 0.2s;
+            }
+
+            .typing-dot:nth-child(3) {
+                animation-delay: 0.4s;
+            }
+
+        @@keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @@keyframes pulse-glow {
+            0%, 100% {
+                box-shadow: 0 0 10px rgba(0,229,255,0.3);
+            }
+
+            50% {
+                box-shadow: 0 0 30px rgba(0,229,255,0.7);
+            }
+        }
+
+        @@keyframes typingBounce {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+
+            30% {
+                transform: translateY(-6px);
+            }
+        }
+    </style>
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    @RenderBody()
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

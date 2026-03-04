@@ -1,0 +1,121 @@
+﻿@{
+    ViewData["Title"] = "Admin Panel";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="space-y-6">
+    <div>
+        <h1 class="text-3xl font-black">Dashboard</h1>
+        <p class="text-gray-400 mt-1">XezerAI idarəetmə paneli</p>
+    </div>
+
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="glass rounded-2xl p-6">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center mb-4" style="background:rgba(0,229,255,0.1);border:1px solid rgba(0,229,255,0.2);">
+                <i class="fas fa-users text-sm text-cyan-400"></i>
+            </div>
+            <p class="text-3xl font-black" style="font-family:'Syne',sans-serif;">@(ViewBag.TotalUsers ?? 0)</p>
+            <p class="text-gray-400 text-sm mt-1">Ümumi İstifadəçi</p>
+        </div>
+        <div class="glass rounded-2xl p-6">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center mb-4" style="background:rgba(124,58,237,0.1);border:1px solid rgba(124,58,237,0.2);">
+                <i class="fas fa-message text-sm text-purple-400"></i>
+            </div>
+            <p class="text-3xl font-black" style="font-family:'Syne',sans-serif;">@(ViewBag.TotalMessages ?? 0)</p>
+            <p class="text-gray-400 text-sm mt-1">Ümumi Mesaj</p>
+        </div>
+        <div class="glass rounded-2xl p-6">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center mb-4" style="background:rgba(0,229,255,0.1);border:1px solid rgba(0,229,255,0.2);">
+                <i class="fas fa-eye text-sm text-cyan-400"></i>
+            </div>
+            <p class="text-3xl font-black" style="font-family:'Syne',sans-serif;">@(ViewBag.TodayVisits ?? 0)</p>
+            <p class="text-gray-400 text-sm mt-1">Bu Gün Ziyarət</p>
+        </div>
+        <div class="glass rounded-2xl p-6">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center mb-4" style="background:rgba(124,58,237,0.1);border:1px solid rgba(124,58,237,0.2);">
+                <i class="fas fa-chart-line text-sm text-purple-400"></i>
+            </div>
+            <p class="text-3xl font-black" style="font-family:'Syne',sans-serif;">@(ViewBag.TotalVisits ?? 0)</p>
+            <p class="text-gray-400 text-sm mt-1">Ümumi Ziyarət</p>
+        </div>
+    </div>
+
+    <div class="glass rounded-2xl p-6">
+        <h2 class="text-lg font-bold mb-4" style="font-family:'Syne',sans-serif;">
+            <i class="fas fa-globe mr-2 text-cyan-400"></i> Son Ziyarətçilər (IP)
+        </h2>
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="text-gray-500 text-xs uppercase border-b border-gray-800">
+                        <th class="pb-3 text-left px-2">IP Ünvanı</th>
+                        <th class="pb-3 text-left px-2">Səhifə</th>
+                        <th class="pb-3 text-left px-2">İstifadəçi</th>
+                        <th class="pb-3 text-left px-2">Tarix</th>
+                        <th class="pb-3 text-left px-2">Növ</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-800">
+                    @if (ViewBag.RecentVisits != null)
+                    {
+                        @foreach (var visit in ViewBag.RecentVisits)
+                        {
+                            <tr class="hover:bg-gray-800/30 transition">
+                                <td class="py-3 px-2 font-mono text-cyan-400 text-xs">@visit.IpAddress</td>
+                                <td class="py-3 px-2 text-gray-400 text-xs">@visit.Page</td>
+                                <td class="py-3 px-2 text-gray-400 text-xs">@(visit.User != null ? visit.User.FullName : "Qonaq")</td>
+                                <td class="py-3 px-2 text-gray-500 text-xs">@visit.VisitedAt.ToString("dd.MM HH:mm")</td>
+                                <td class="py-3 px-2">
+                                    @if ((bool)visit.IsBot)
+                                    {
+                                        <span class="text-xs bg-yellow-500/10 text-yellow-400 px-2 py-0.5 rounded-full border border-yellow-500/20">Bot</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-xs bg-green-500/10 text-green-400 px-2 py-0.5 rounded-full border border-green-500/20">İnsan</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="glass rounded-2xl p-6">
+        <h2 class="text-lg font-bold mb-4" style="font-family:'Syne',sans-serif;">
+            <i class="fas fa-user-plus mr-2 text-purple-400"></i> Son Qeydiyyatlar
+        </h2>
+        <div class="space-y-3">
+            @if (ViewBag.RecentUsers != null)
+            {
+                @foreach (var user in ViewBag.RecentUsers)
+                {
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-gray-800/30">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-lg flex items-center justify-center text-sm font-bold" style="background:linear-gradient(135deg,#00e5ff,#7c3aed);color:#000;">
+                                @user.FullName[0]
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium">@user.FullName</p>
+                                <p class="text-xs text-gray-500">@user.Email</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xs text-gray-500">@user.CreatedAt.ToString("dd.MM.yyyy")</p>
+                            @if ((bool)user.IsBanned)
+                            {
+                                <span class="text-xs text-red-400">Bloklu</span>
+                            }
+                            else
+                            {
+                                <span class="text-xs text-green-400">Aktiv</span>
+                            }
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>
